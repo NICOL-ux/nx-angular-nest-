@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  //id Int @id @default(autoincrement())
+  id            String        @id @default(uuid()) //aleatorio
+  name          String
+  description   String
+  price         Float
+  image         String
+  createAt      DateTime      @default(now())
+  updateAt      DateTime      @updatedAt
+  isFeatured    Boolean?      @default(false)
+  stripePriceId String
+  ProductItem   ProductItem[]
+}
+
+model Carshop {
+  id          String        @id @default(uuid())
+  userId      String?
+  status      carshopStatus @default(DESEO)
+  totalAmount Float
+  paymentId   String?
+  products    ProductItem[]
+  createAt    DateTime      @default(now())
+  updateAt    DateTime      @updatedAt
+}
+
+model ProductItem {
+  id        String  @id @default(uuid())
+  carShopId String
+  productId String
+  quantity  Int
+  price     Float
+  carShop   Carshop @relation(fields: [carShopId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+enum carshopStatus {
+  DESEO
+  PEDIDO
+  PAGADO
+  ENTREGADO
+}
